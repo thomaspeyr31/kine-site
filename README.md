@@ -1,141 +1,85 @@
-# Cabinet de kiné — programmes de rééducation + prise de RDV
+# Physiotherapy Clinic Platform
 
-Site complet : **front** (HTML/CSS/JS), **back** (Node.js + Express), **base MySQL / MariaDB**, paiement **Stripe**, **prise de rendez-vous** avec calendrier, **factures PDF**, prêt à être hébergé (**Docker + HTTPS automatique**).
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MariaDB](https://img.shields.io/badge/MySQL%20%2F%20MariaDB-003545?logo=mariadb&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?logo=stripe&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Caddy%20HTTPS-2496ED?logo=docker&logoColor=white)
 
-👉 **Windows : double-clic sur `demarrer-windows.bat` — voir [WINDOWS.md](WINDOWS.md)**
-👉 **Mise en ligne : voir [DEPLOIEMENT.md](DEPLOIEMENT.md)**
+🇫🇷 [Version française](README.fr.md) · the interface and the detailed guides ([deployment](DEPLOIEMENT.md), [Windows](WINDOWS.md)) are in French.
 
-## Fonctionnalités
+A complete web platform for a physiotherapy practice: patients **buy rehabilitation programs** and **book appointments online**; the physiotherapist manages the **calendar, patient records, sales and invoices** from an admin area. Front end in HTML/CSS/JS, back end in Node.js + Express, MySQL/MariaDB database, Stripe payments, ready to host with Docker and automatic HTTPS.
 
-**Patients**
-- Catalogue de programmes, filtre par zone, fiche avec aperçu de la semaine 1
-- Achat par carte (Stripe Checkout) avec acceptation des CGV et renonciation au droit de rétractation (contenu numérique)
-- Facture PDF numérotée envoyée par e-mail et téléchargeable
-- Programme semaine par semaine, exercices à cocher, progression enregistrée (retrouvée sur tous les appareils), **vidéos YouTube/Vimeo intégrées**
-- **Journal de séances** : douleur (0–10), ressenti et commentaire après chaque séance, avec conseils automatiques si la douleur est élevée
-- Prise de RDV : calendrier → créneau → infos (nom, e-mail, tél., naissance, ordonnance, motif)
-- E-mails mis en forme (HTML) : confirmation avec **invitation calendrier (.ics)**, **rappel la veille**, lien d'annulation (jusqu'à 24 h avant, réglable)
-- Bouton « Ajouter à mon agenda » et itinéraire après la réservation et dans l'espace patient
-- Espace personnel : programmes, RDV, factures, modification du profil et du mot de passe
-- **Mot de passe oublié** (lien par e-mail, valable 1 h)
-- RGPD : téléchargement de ses données, suppression du compte
+## Features
 
-**Kiné (`/admin.html`)**
-- Tableau de bord (RDV du jour et de la semaine, prochain RDV, patients, ventes du mois)
-- **Agenda semaine** : horaires, congés et plages bloquées visibles, clic sur un créneau vide pour ajouter un RDV, vue liste
-- **Détail d'un RDV** : coordonnées, âge, ordonnance, motif, statut en un clic (confirmé, terminé, **absent**, annulé), **notes de séance privées**, déplacement
-- **Fiches patients** : recherche, identité modifiable, **notes privées**, historique complet des RDV, programmes achetés avec progression, **journal de douleur avec courbe**
-- Ajout de RDV pour un patient existant (recherche) ou nouveau (téléphone, e-mail facultatif) ; e-mail automatique au patient
-- E-mail au cabinet à chaque réservation avec lien direct vers la fiche patient
-- Programmes et exercices (modifier un programme conserve la progression des patients)
-- Ventes, factures PDF, **export comptable CSV**
-- Horaires d'ouverture, congés, **plages bloquées** (ex. réunion de 14 h à 16 h)
+**For patients**
+- Program catalog with filters, purchase by card (Stripe Checkout), numbered **PDF invoice** sent by e-mail
+- Week-by-week programs with exercises to tick off, embedded videos, progress saved across devices
+- **Session log**: pain (0–10), feeling and comment after each session, with automatic advice when pain is high
+- Online booking: calendar → time slot → details; HTML e-mails with a **calendar invite (.ics)**, a **reminder the day before** and a cancellation link
+- Personal space (programs, appointments, invoices, profile), **password reset**, **GDPR**: data export and account deletion
 
-**Technique**
-- Sécurité : mots de passe bcrypt, sessions en base, cookies `Secure/HttpOnly`, CSP stricte, anti-CSRF, limitation des tentatives, déconnexion des autres appareils au changement de mot de passe
-- Purge automatique des vieux RDV (RGPD, 36 mois par défaut)
-- Migrations de base sans perte de données (`npm run db:migrate`)
-- `/api/health` (supervision), `robots.txt`, `sitemap.xml`
-- Arrêt propre, alertes au démarrage si la configuration de production est incomplète
+**For the physiotherapist** (`/admin.html`)
+- Dashboard (today's and this week's appointments, patients, monthly sales)
+- **Weekly calendar** with opening hours, closures and blocked slots; click an empty slot to add an appointment
+- Appointment details: status in one click (confirmed, done, **no-show**, cancelled), **private session notes**, rescheduling
+- **Patient records**: search, private notes, full history, purchased programs with progress, **pain chart**
+- Programs and exercises editor (editing keeps patients' progress), sales, invoices, **CSV export for accounting**
 
-## Installation en local (développement)
+## Security and reliability
 
-Prérequis : Node.js 20+ et MySQL 8 ou MariaDB 10.4+ démarré (XAMPP, WAMP, MySQL Installer, Homebrew…).
+- Passwords hashed with **bcrypt**, server-side sessions stored in the database, `Secure` / `HttpOnly` cookies
+- **Strict Content Security Policy** (Helmet), **CSRF protection**, **rate limiting** on sensitive routes
+- Other devices signed out when the password changes; reset links valid for 1 hour
+- A unique index prevents double booking of the same slot, even with simultaneous clicks
+- Invoices keep a copy of the billing name and e-mail, so they stay valid for 10 years even if the account is deleted
+- **Automatic GDPR purge** of old appointments (36 months by default)
+- Non-destructive database migrations (`npm run db:migrate`), `/api/health` endpoint for monitoring, graceful shutdown, startup warnings when the production configuration is incomplete
 
-**Le plus simple (Windows, Mac, Linux)** :
+## Quick start (local)
+
+Prerequisites: Node.js 20+ and a running MySQL 8 or MariaDB 10.4+.
+
 ```bash
 npm install
-npm run setup      # crée .env, la base, l'utilisateur MySQL et les données de démo (demande le mot de passe root si besoin)
+npm run setup      # creates .env, the database, the MySQL user and demo data
 npm start          # → http://localhost:3000
 ```
 
-**Ou à la main :**
-```bash
-npm install
-cp .env.example .env
-```
+Demo accounts (development only, recreated on every `db:init`):
 
-Créer la base (une seule fois) :
-```bash
-mariadb -e "CREATE DATABASE kine_db CHARACTER SET utf8mb4; CREATE USER 'kine'@'localhost' IDENTIFIED BY 'kine_pass'; GRANT ALL ON kine_db.* TO 'kine'@'localhost';"
-```
-(avec MySQL : `mysql -u root -p -e "…"`)
-
-```bash
-npm run db:init        # tables + 6 programmes + comptes de démo (⚠️ efface les données existantes)
-npm start              # → http://localhost:3000
-```
-
-En développement, `db:init` crée aussi 5 patients et une dizaine de RDV (passés et à venir) pour voir l'agenda rempli.
-
-Comptes de démonstration (développement uniquement, recréés à chaque `db:init`) :
-
-| Rôle | E-mail | Mot de passe |
+| Role | E-mail | Password |
 |---|---|---|
-| Kiné (administrateur) | `kine@cabinet.fr` | `MotDePasse123` |
+| Physiotherapist (admin) | `kine@cabinet.fr` | `MotDePasse123` |
 | Patient | `patient@test.fr` | `patient1234` |
 
-Ils sont aussi rappelés sur la page de connexion en mode développement (bouton « Remplir »).
+Without a Stripe key, purchases are validated without payment (demo mode). Without SMTP, e-mails are printed in the terminal.
 
-Sans clé Stripe, les achats sont validés sans paiement (mode démo). Sans SMTP, les e-mails s'affichent dans le terminal (voir « E-mails » ci-dessous).
+## Deployment
 
-⚠️ Le compte **kiné (admin)** a accès à tous les programmes : il ne voit donc pas de bouton d'achat. Pour tester un achat, créez un compte patient (« Connexion » → « Créer un compte »).
+The app ships with a `Dockerfile`, a `docker-compose.yml` and a **Caddy** configuration for automatic HTTPS, plus an nginx alternative, a pm2 config and a backup script. Step-by-step guide: [DEPLOIEMENT.md](DEPLOIEMENT.md).
 
-## E-mails
+## Commands
 
-Sans configuration SMTP, **aucun e-mail n'est envoyé** : ils s'affichent dans le terminal où tourne `npm start` (confirmations de RDV, factures, liens « mot de passe oublié »…).
-
-Pour les recevoir vraiment pendant vos tests, le plus simple est Gmail :
-1. Activez la validation en 2 étapes sur votre compte Google.
-2. Créez un mot de passe d'application : https://myaccount.google.com/apppasswords (16 lettres).
-3. Dans `.env` :
-   ```
-   SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=587
-   SMTP_USER=votre.adresse@gmail.com
-   SMTP_PASS=abcdefghijklmnop
-   SMTP_FROM=Cabinet Élan <votre.adresse@gmail.com>
-   ```
-4. Testez : `npm run test-mail -- votre.adresse@gmail.com`, puis redémarrez le site.
-
-En production, préférez un service d'envoi transactionnel (Brevo, Mailjet, OVH…) avec SPF/DKIM configurés sur votre domaine.
-
-## Commandes
-
-| Commande | Rôle |
+| Command | Purpose |
 |---|---|
-| `npm run setup` | Installation complète : `.env`, base + utilisateur MySQL, données de démo (`-- --reset` pour tout remettre à zéro) |
-| `npm start` | Démarre le site |
-| `npm run dev` | Démarre et redémarre à chaque modification du code |
-| `npm run db:init` | **Développement** : recrée toutes les tables + démo (bloqué en production) |
-| `npm run db:migrate` | Installe la base si elle est vide, sinon applique les évolutions — sans perte |
-| `npm run create-admin -- email "mdp" Prénom Nom` | Crée le compte du kiné (ou change son mot de passe) |
-| `npm run test-mail -- adresse@exemple.fr` | Vérifie la configuration SMTP et envoie un e-mail de test |
+| `npm run setup` | Full install: `.env`, database + MySQL user, demo data (`-- --reset` to start over) |
+| `npm start` / `npm run dev` | Start the site / start with auto-reload |
+| `npm run db:init` | **Development only**: recreate all tables + demo data (blocked in production) |
+| `npm run db:migrate` | Install the schema if empty, otherwise apply changes without data loss |
+| `npm run create-admin -- email "password" First Last` | Create the physiotherapist account or change its password |
+| `npm run test-mail -- you@example.com` | Check the SMTP configuration |
 
-## Structure
+## Project layout
 
 ```
-database/
-  schema.sql          tables (installation neuve)
-  seed.sql            programmes + horaires de démo
-  demo-accounts.sql   comptes kiné + patient de test (développement uniquement)
-  migrations/         évolutions futures de la base
+database/   schema.sql, seed data, demo accounts, migrations
 src/
-  server.js           Express, sécurité, routes, arrêt propre
-  config.js           lecture du .env + vérifications production
-  jobs.js             rappels de RDV, purge RGPD
-  migrate.js          installation / mise à jour de la base
-  routes/             auth · programs · orders (Stripe) · appointments · account · admin
-  lib/                slots (créneaux) · patients (fiches) · invoice (factures PDF) · ics (agenda) · email-template · mailer · auth · http
-  demo-data.js        patients et RDV de démonstration (développement)
-public/               pages HTML, css/, js/ (un script par page ; js/admin/ : agenda, patients, gestion)
-deploy/               Caddyfile (HTTPS), backup.sh, nginx.conf
-Dockerfile, docker-compose.yml, ecosystem.config.js (pm2)
+  server.js   Express app, security middleware, routes, graceful shutdown
+  config.js   .env loading + production checks
+  jobs.js     appointment reminders, GDPR purge
+  routes/     auth · programs · orders (Stripe) · appointments · account · admin
+  lib/        slots · patients · invoice (PDF) · ics · e-mail templates · mailer · auth
+public/     HTML pages, CSS, one script per page; js/admin/ for calendar, patients, management
+deploy/     Caddyfile (HTTPS), nginx.conf, backup.sh
 ```
-
-## Base de données
-
-`users` · `patients` (fiches) · `password_resets` · `programs` · `program_exercises` · `program_progress` · `session_logs` (journal de séances) · `orders` · `counters` (numéros de facture) · `appointments` · `opening_hours` · `closures` · `sessions` · `schema_migrations`.
-
-- Un index unique empêche deux réservations sur le même créneau, même en cas de clics simultanés.
-- Les commandes gardent une copie du nom et de l'e-mail de facturation : les factures restent valables 10 ans même si le client supprime son compte.
