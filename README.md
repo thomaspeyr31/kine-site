@@ -10,6 +10,20 @@
 
 A complete web platform for a physiotherapy practice: patients **buy rehabilitation programs** and **book appointments online**; the physiotherapist manages the **calendar, patient records, sales and invoices** from an admin area. Front end in HTML/CSS/JS, back end in Node.js + Express, MySQL/MariaDB database, Stripe payments, ready to host with Docker and automatic HTTPS.
 
+## Screenshots
+
+| Home | Program catalog |
+|---|---|
+| ![Home page](docs/screenshots/home.png) | ![Program catalog](docs/screenshots/programs.png) |
+| **Online booking** | **Patient: weekly exercise program** |
+| ![Online booking](docs/screenshots/booking.png) | ![Patient program](docs/screenshots/patient-program.png) |
+| **Admin: weekly calendar** | **Admin: patient record** |
+| ![Admin calendar](docs/screenshots/admin-agenda.png) | ![Patient record](docs/screenshots/admin-patient-file.png) |
+
+<p align="center"><img src="docs/screenshots/mobile-home.png" alt="Mobile home page" width="260"></p>
+
+*Demo data: every patient, appointment and practitioner shown is fictional.*
+
 ## Features
 
 **For patients**

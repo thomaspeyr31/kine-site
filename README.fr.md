@@ -7,6 +7,20 @@ Site complet : **front** (HTML/CSS/JS), **back** (Node.js + Express), **base MyS
 👉 **Windows : double-clic sur `demarrer-windows.bat` — voir [WINDOWS.md](WINDOWS.md)**
 👉 **Mise en ligne : voir [DEPLOIEMENT.md](DEPLOIEMENT.md)**
 
+## Captures d'écran
+
+| Accueil | Catalogue des programmes |
+|---|---|
+| ![Accueil](docs/screenshots/home.png) | ![Catalogue](docs/screenshots/programs.png) |
+| **Prise de rendez-vous** | **Patient : programme semaine par semaine** |
+| ![Prise de RDV](docs/screenshots/booking.png) | ![Programme patient](docs/screenshots/patient-program.png) |
+| **Kiné : agenda de la semaine** | **Kiné : fiche patient** |
+| ![Agenda](docs/screenshots/admin-agenda.png) | ![Fiche patient](docs/screenshots/admin-patient-file.png) |
+
+<p align="center"><img src="docs/screenshots/mobile-home.png" alt="Accueil sur mobile" width="260"></p>
+
+*Données de démonstration : tous les patients, rendez-vous et praticiens affichés sont fictifs.*
+
 ## Fonctionnalités
 
 **Patients**
