@@ -3,3 +3,7 @@ node_modules/
 .env.production
 backups/
 *.log
+
+# Rapports des analyses de sécurité
+security/rapports/
+security/semgrep-rules/

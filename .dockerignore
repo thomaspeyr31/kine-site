@@ -6,3 +6,5 @@ node_modules
 backups
 *.log
 .git
+.github
+security

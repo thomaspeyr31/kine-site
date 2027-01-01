@@ -10,6 +10,7 @@ const { loadUser } = require('./lib/auth');
 const { HttpError } = require('./lib/http');
 const orders = require('./routes/orders');
 
+// nosemgrep: express-check-csurf-middleware-usage (protection CSRF faite plus bas : JSON obligatoire)
 const app = express();
 app.set('trust proxy', 1); // derrière un reverse proxy (Caddy, Nginx, Render…)
 app.disable('x-powered-by');
@@ -21,6 +22,7 @@ app.use(helmet({
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       imgSrc: ["'self'", 'data:'],
+      fontSrc: ["'self'"], // sinon Helmet autorise les polices de n'importe quel site en https
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
       // Vidéos d'exercices intégrées (YouTube sans cookie, Vimeo)
@@ -47,6 +49,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 const sessionStore = new MySQLStore({ createDatabaseTable: true, endConnectionOnClose: false, expiration: 7 * 86400e3 }, db.pool);
+// nosemgrep: express-cookie-session-no-domain, express-cookie-session-no-expires, express-cookie-session-no-path, express-cookie-session-no-secure (domain et path par défaut voulus ; maxAge et secure sont définis)
 app.use(session({
   name: 'kine.sid',
   secret: config.sessionSecret,

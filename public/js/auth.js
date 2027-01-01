@@ -1,10 +1,23 @@
 // Connexion et inscription
+
+// Renvoie le chemin demandé s'il reste sur ce site, sinon null.
+// On laisse le navigateur lire l'adresse : lui seul sait que « /\autre-site.fr » mène à un autre site.
+function internalPath(value) {
+  if (!value.startsWith('/')) return null;
+  try {
+    const url = new URL(value, location.origin);
+    return url.origin === location.origin ? url.pathname + url.search + url.hash : null;
+  } catch {
+    return null;
+  }
+}
+
 (async () => {
   await App.ready;
   // Retour vers la page demandée après connexion (uniquement un chemin interne)
   const nextParam = App.params.get('next') || '';
   const home = (u) => (u?.role === 'admin' ? '/admin.html' : '/compte.html');
-  const next = /^\/(?!\/)/.test(nextParam) ? nextParam : null;
+  const next = internalPath(nextParam);
   if (App.state.user) { location.replace(next || home(App.state.user)); return; }
 
   const qs = nextParam ? `?next=${encodeURIComponent(nextParam)}` : '';
@@ -33,6 +46,7 @@
     await App.busy(form.querySelector('[type="submit"]'), async () => {
       try {
         const { user } = await App.api(endpoint, { method: 'POST', body: App.formData(form) });
+        // nosemgrep: js-open-redirect-from-function (next est vérifié par internalPath)
         location.href = next || home(user);
       } catch (err) {
         App.showAlert(alertBox, err.message);

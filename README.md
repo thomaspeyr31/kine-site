@@ -73,6 +73,20 @@ Without a Stripe key, purchases are validated without payment (demo mode). Witho
 
 The app ships with a `Dockerfile`, a `docker-compose.yml` and a **Caddy** configuration for automatic HTTPS, plus an nginx alternative, a pm2 config and a backup script. Step-by-step guide: [DEPLOIEMENT.md](DEPLOIEMENT.md).
 
+## Security scans
+
+Two scans run on every push and pull request ([workflow](.github/workflows/security.yml)):
+
+- **SAST** with **Semgrep**: reads the source code and fails on any finding that is neither fixed nor justified.
+- **DAST** with **OWASP ZAP**: starts a disposable copy of the site on a Docker network without internet access, logs in as a demo patient and attacks it.
+
+```bash
+./security/semgrep.sh
+./security/zap.sh
+```
+
+What they found, what was fixed and what was dismissed: [SECURITE.md](SECURITE.md) (in French).
+
 ## Commands
 
 | Command | Purpose |

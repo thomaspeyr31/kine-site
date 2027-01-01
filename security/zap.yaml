@@ -1,0 +1,113 @@
+# Plan d'analyse OWASP ZAP (Automation Framework)
+# 1. se connecter en patient  2. découvrir les pages  3. attaquer  4. écrire le rapport
+env:
+  contexts:
+    - name: kine-site
+      urls: ["http://app:3000"]
+      includePaths: ["http://app:3000.*"]
+      excludePaths:
+        - "http://app:3000/api/auth/logout.*"   # ne pas se déconnecter pendant l'analyse
+        - "http://app:3000/api/me/password.*"   # ne pas changer le mot de passe du compte utilisé
+        - "http://app:3000/api/me/delete.*"     # ne pas supprimer le compte utilisé
+      authentication:
+        method: json
+        parameters:
+          loginPageUrl: "http://app:3000/connexion.html"
+          loginRequestUrl: "http://app:3000/api/auth/login"
+          loginRequestBody: '{"email":"{%username%}","password":"{%password%}"}'
+        verification:
+          method: poll
+          pollUrl: "http://app:3000/api/auth/me"
+          pollFrequency: 60
+          pollUnits: seconds
+          loggedInRegex: '"role":"client"'
+          loggedOutRegex: '"user":null'
+      sessionManagement:
+        method: cookie
+      users:
+        - name: patient
+          credentials:
+            username: patient@test.fr          # compte de démonstration (développement uniquement)
+            password: patient1234
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  # Fausse alerte : ZAP cherche un jeton anti-CSRF dans les formulaires. Ici la protection est ailleurs :
+  # l'API refuse (415) tout ce qui n'est pas du JSON, et un formulaire d'un autre site ne peut pas en envoyer.
+  - type: alertFilter
+    alertFilters:
+      - ruleId: 10202
+        newRisk: "False Positive"
+
+  # Les routes de l'API sont appelées en JavaScript : ZAP ne les devine pas, on les lui donne.
+  - type: requestor
+    parameters:
+      user: patient
+    requests:
+      - { url: "http://app:3000/api/auth/me", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/site", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/programs", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/programs/genou-retour-au-sport", method: GET }
+      - { url: "http://app:3000/api/appointments/hours", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/appointments/availability?month=2030-01", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/appointments/slots?date=2030-01-15", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/appointments/by-token/abc", method: GET, responseCode: 404 }
+      - { url: "http://app:3000/api/me/programs", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/me/orders", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/me/orders/1/invoice.pdf", method: GET }
+      - { url: "http://app:3000/api/me/appointments", method: GET, responseCode: 200 }
+      - { url: "http://app:3000/api/me/export", method: GET, responseCode: 200 }
+      - url: "http://app:3000/api/me/profile"
+        method: PUT
+        headers: ["Content-Type: application/json"]
+        data: '{"firstName":"Lea","lastName":"Durand","phone":"06 12 34 56 78"}'
+        responseCode: 200
+      - url: "http://app:3000/api/me/sessions"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"programId":1,"week":1,"pain":2,"difficulty":"adaptee","comment":"RAS"}'
+      - url: "http://app:3000/api/auth/forgot"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"email":"patient@test.fr"}'
+        responseCode: 200
+
+  - type: spider
+    parameters:
+      context: kine-site
+      user: patient
+      maxDuration: 2
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+
+  - type: activeScan
+    parameters:
+      context: kine-site
+      user: patient
+      maxScanDurationInMins: 15
+      maxRuleDurationInMins: 3      # le test « DOM XSS » ouvre un vrai navigateur : on le limite
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/rapports
+      reportFile: zap.html
+      reportTitle: "kine-site : analyse OWASP ZAP"
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/rapports
+      reportFile: zap.json
+
+  # Échec si une alerte de risque élevé ou moyen est trouvée
+  - type: exitStatus
+    parameters:
+      errorLevel: Medium
+      warnLevel: Low
+      okExitValue: 0
+      warnExitValue: 0
+      errorExitValue: 1

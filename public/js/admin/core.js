@@ -26,6 +26,7 @@ const Admin = (() => {
     document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === tab));
     if (!panel.dataset.tab || panel.dataset.tab !== tab) panel.innerHTML = '<div class="empty">Chargement…</div>';
     panel.dataset.tab = tab;
+    // nosemgrep: unsafe-dynamic-method (tab vient des onglets écrits dans admin.html)
     try { await tabs[tab](panel); } catch (e) { panel.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   }
 

@@ -116,6 +116,20 @@ Pour les recevoir vraiment pendant vos tests, le plus simple est Gmail :
 
 En production, préférez un service d'envoi transactionnel (Brevo, Mailjet, OVH…) avec SPF/DKIM configurés sur votre domaine.
 
+## Analyses de sécurité
+
+Deux analyses tournent à chaque push et à chaque pull request ([workflow](.github/workflows/security.yml)) :
+
+- **SAST** avec **Semgrep** : lit le code et échoue si une alerte n'est ni corrigée ni justifiée.
+- **DAST** avec **OWASP ZAP** : lance une copie jetable du site sur un réseau Docker sans accès à Internet, se connecte en patient de démonstration et l'attaque.
+
+```bash
+./security/semgrep.sh
+./security/zap.sh
+```
+
+Ce qui a été trouvé, corrigé ou écarté : [SECURITE.md](SECURITE.md).
+
 ## Commandes
 
 | Commande | Rôle |

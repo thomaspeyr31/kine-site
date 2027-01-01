@@ -241,6 +241,7 @@ router.get('/by-token/:token/rendez-vous.ics', wrap(async (req, res) => {
   const a = await db.one('SELECT * FROM appointments WHERE cancel_token = ?', [req.params.token]);
   if (!a) throw new HttpError(404, 'Rendez-vous introuvable.');
   res.set({ 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="rendez-vous.ics"' });
+  // nosemgrep: direct-response-write (fichier calendrier téléchargé, pas du HTML)
   res.send(appointmentIcs(a, `${TYPES[a.type]} — ${config.site.name}`, { cancelled: a.status === 'annule', description: PRACTICAL }));
 }));
 

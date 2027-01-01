@@ -85,7 +85,7 @@ router.get('/orders/:id/invoice.pdf', wrap(async (req, res) => {
   if (!order) throw new HttpError(404, 'Facture introuvable.');
   const pdf = await invoicePdf(order);
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="facture-${order.invoice_number}.pdf"` });
-  res.send(pdf);
+  res.send(pdf); // nosemgrep: direct-response-write (PDF, pas du HTML)
 }));
 
 // ---------- Rendez-vous ----------

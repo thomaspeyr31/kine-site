@@ -251,7 +251,7 @@ router.get('/orders/:id/invoice.pdf', wrap(async (req, res) => {
   const order = await db.one('SELECT * FROM orders WHERE id = ? AND invoice_number IS NOT NULL', [req.params.id]);
   if (!order) throw new HttpError(404, 'Facture introuvable.');
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="facture-${order.invoice_number}.pdf"` });
-  res.send(await invoicePdf(order));
+  res.send(await invoicePdf(order)); // nosemgrep: direct-response-write (PDF, pas du HTML)
 }));
 
 // Export comptable CSV (factures payées / remboursées)
@@ -259,7 +259,8 @@ router.get('/orders.csv', wrap(async (req, res) => {
   const rows = await db.query(
     "SELECT invoice_number, paid_at, billing_name, billing_email, program_title, amount_cents, vat_rate_bp, status FROM orders WHERE invoice_number IS NOT NULL ORDER BY invoice_number"
   );
-  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // Apostrophe devant = + - @ : sinon Excel exécuterait comme une formule un nom saisi par un patient
+  const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
   const money = (c) => (c / 100).toFixed(2).replace('.', ',');
   const lines = [['Facture', 'Date', 'Client', 'E-mail', 'Programme', 'HT', 'TVA', 'TTC', 'Statut'].map(cell).join(';')];
   for (const o of rows) {
