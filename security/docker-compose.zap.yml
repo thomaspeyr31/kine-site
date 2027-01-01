@@ -1,0 +1,59 @@
+# Analyse dynamique (DAST) : lance le site avec une base jetable, puis OWASP ZAP l'attaque.
+# Usage : ./security/zap.sh
+#
+# Le réseau "isole" n'a aucun accès à Internet : ZAP ne peut atteindre que ce site-ci,
+# jamais un site en ligne. La base est en mémoire : tout disparaît à la fin.
+name: kine-zap
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: kine_db
+      MARIADB_USER: kine
+      MARIADB_PASSWORD: kine_pass
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    tmpfs: [/var/lib/mysql]
+    networks: [isole]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: ..
+    # Mode développement : comptes et patients de démonstration, aucun e-mail ni paiement réel
+    environment:
+      NODE_ENV: development
+      BASE_URL: http://app:3000
+      DB_HOST: db
+      DB_USER: kine
+      DB_PASSWORD: kine_pass
+      DB_NAME: kine_db
+    command: ["sh", "-c", "node src/init-db.js && exec node src/server.js"]
+    networks: [isole]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  zap:
+    image: zaproxy/zap-stable:2.17.1
+    command: ["zap.sh", "-cmd", "-silent", "-autorun", "/zap/wrk/zap.yaml"]
+    volumes:
+      - ./zap.yaml:/zap/wrk/zap.yaml:ro
+      - ./rapports:/zap/wrk/rapports
+    networks: [isole]
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  isole:
+    internal: true

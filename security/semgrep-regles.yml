@@ -1,0 +1,12 @@
+# Règle maison : elle remplace trois règles génériques de Semgrep qui signalent CHAQUE innerHTML,
+# même quand le texte est bien protégé (184 alertes, aucune vraie faille sur ce projet).
+rules:
+  - id: texte-utilisateur-non-echappe
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      Un texte saisi par un utilisateur est inséré dans du HTML sans esc() : risque de XSS.
+      Écrire ${esc(...)} au lieu de ${...}.
+    paths:
+      include: ["/public/js/**"]
+    pattern-regex: <[a-z][^`\n]*\$\{\s*[\w.?]+\.(first_name|last_name|firstName|lastName|name|email|phone|message|comment|notes|staff_notes|title|reason|description|short_description|address|billing_name|billing_email|program_title|label|body_area)\s*\}
