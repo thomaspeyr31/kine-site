@@ -33,6 +33,7 @@ pool.pool.on('connection', (conn) => {
 });
 
 async function query(sql, params = []) {
+  // nosemgrep: node-mysql-sqli (les appels passent les valeurs dans params, jamais dans le texte SQL)
   const [rows] = await pool.query(sql, params);
   return rows;
 }

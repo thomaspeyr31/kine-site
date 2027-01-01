@@ -36,7 +36,7 @@
       <section class="stack section">
         <h2>Mon compte</h2>
         <div class="grid">
-          <form id="profile-form" class="card form">
+          <form id="profile-form" method="post" class="card form">
             <h3>Mes informations</h3>
             <div class="form-grid">
               <div class="field"><label for="pf-first">Prénom</label><input id="pf-first" name="firstName" type="text" autocomplete="given-name" required maxlength="80"></div>
@@ -47,7 +47,7 @@
             <button class="btn btn-ghost" type="submit">Enregistrer</button>
           </form>
 
-          <form id="password-form" class="card form">
+          <form id="password-form" method="post" class="card form">
             <h3>Mot de passe</h3>
             <div class="field"><label for="pw-current">Mot de passe actuel</label><input id="pw-current" name="currentPassword" type="password" autocomplete="current-password" required></div>
             <div class="field"><label for="pw-new">Nouveau mot de passe</label><input id="pw-new" name="newPassword" type="password" autocomplete="new-password" minlength="8" required><span class="hint">8 caractères minimum. Vos autres appareils seront déconnectés.</span></div>
@@ -60,7 +60,7 @@
             <p><a class="btn btn-ghost" href="/api/me/export" download="mes-donnees.json">Télécharger mes données</a></p>
             <h3>Supprimer mon compte</h3>
             <p class="small muted">Vos rendez-vous à venir seront annulés et vous perdrez l'accès à vos programmes. Les factures sont conservées 10 ans (obligation légale).</p>
-            <form id="delete-form" class="form">
+            <form id="delete-form" method="post" class="form">
               <div class="field"><label for="del-pw">Confirmez avec votre mot de passe</label><input id="del-pw" name="password" type="password" autocomplete="current-password" required></div>
               <button class="btn btn-danger" type="submit">Supprimer définitivement mon compte</button>
             </form>

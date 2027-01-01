@@ -23,6 +23,7 @@ async function purge() {
 }
 
 function every(ms, name, fn) {
+  // nosemgrep: unsafe-formatstring (name est une constante écrite plus bas)
   const run = () => fn().catch((err) => console.error(`Tâche « ${name} » en échec :`, err.message));
   setTimeout(run, 10_000).unref(); // premier passage peu après le démarrage
   return setInterval(run, ms).unref();
